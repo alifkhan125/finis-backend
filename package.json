@@ -19,8 +19,20 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "seed": "ts-node prisma/seed.ts",
-    "build:minram":"cross-env NODE_OPTIONS=\"--max-old-space-size=2048\" nest build"
+    "seed": "ts-node --transpile-only prisma/seed.ts",
+    "build:minram": "cross-env NODE_OPTIONS=\"--max-old-space-size=2048\" nest build",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:migrate:status": "prisma migrate status",
+    "prisma:migrate:reset": "prisma migrate reset",
+    "prisma:studio": "prisma studio",
+    "db:create": "node -e \"require('dotenv').config();const{Pool}=require('pg');const u=new URL(process.env.DATABASE_URL);const db=u.pathname.slice(1);u.pathname='/postgres';const p=new Pool({connectionString:u.toString()});p.query('SELECT 1 FROM pg_database WHERE datname=$1',[db]).then(r=>r.rowCount?console.log('Database already exists:',db):p.query('CREATE DATABASE '+JSON.stringify(db)).then(()=>console.log('Created database:',db))).finally(()=>p.end())\"",
+    "db:check": "node -e \"require('dotenv').config();const{Pool}=require('pg');const p=new Pool({connectionString:process.env.DATABASE_URL});p.query('SELECT current_database() AS db,current_user AS usr').then(r=>console.log(r.rows[0])).finally(()=>p.end())\"",
+    "db:tables": "node -e \"require('dotenv').config();const{Pool}=require('pg');const p=new Pool({connectionString:process.env.DATABASE_URL});p.query('SELECT tablename FROM pg_tables WHERE schemaname=$1 ORDER BY tablename',['public']).then(r=>console.table(r.rows)).finally(()=>p.end())\"",
+    "db:seed": "ts-node --transpile-only prisma/seed.ts",
+    "db:setup": "pnpm db:create && pnpm prisma:generate && pnpm prisma:push && pnpm db:seed"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1075.0",
